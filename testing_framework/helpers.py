@@ -1,0 +1,62 @@
+from Piece import *
+
+def debug_print_board(board: list[str], cols: int = 8) -> None:
+    if not board:
+        print("(empty board)")
+        return
+
+    cell_width = max(len(str(piece)) for piece in board)
+    padded = [str(piece).center(cell_width) for piece in board]
+
+    horizontal_border = "+" + "+".join("-" * (cell_width + 2) for _ in range(cols)) + "+"
+
+    for row_start in range(0, len(padded), cols):
+        row = padded[row_start : row_start + cols]
+        if len(row) < cols:
+            row.extend([" " * cell_width] * (cols - len(row)))
+        print(horizontal_border)
+        print("| " + " | ".join(row) + " |")
+    print(horizontal_border)
+
+def generate_piece(char: str):
+    piece_type = None
+    piece_color = None
+    match char.lower():
+        case 'r':
+            piece_type = Type.ROOK
+        case 'n':
+            piece_type = Type.KNIGHT
+        case 'b':
+            piece_type = Type.BISHOP
+        case 'q':
+            piece_type = Type.QUEEN
+        case 'k':
+            piece_type = Type.KING
+        case 'p':
+            piece_type = Type.PAWN
+
+    piece_color = Color.WHITE if char.isupper() else Color.BLACK
+
+    return Piece(piece_type, piece_color)
+
+
+def generate_board(board_string: str):
+    board = ['' for _ in range(64)]
+    board_pos = 0
+    for char in board_string:
+        if char == '/':
+            continue
+        if char.isnumeric():
+            for i in range(board_pos, board_pos + int(char)):
+                board[i] = Piece(Type.EMPTY, Color.NONE)
+
+            board_pos += int(char)
+            continue
+
+        piece = generate_piece(char)
+        board[board_pos] = piece
+        board_pos += 1
+
+    return board
+
+debug_print_board(generate_board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R"))

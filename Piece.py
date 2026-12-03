@@ -19,3 +19,20 @@ class Piece:
         self.type = type
         self.color = color
 
+    def __str__(self):
+        match self.type:
+            case Type.PAWN:
+                return "♙" if self.color == Color.WHITE else "♟"
+            case Type.ROOK:
+                return "♖" if self.color == Color.WHITE else "♜"
+            case Type.BISHOP:
+                return "♗" if self.color == Color.WHITE else "♝"
+            case Type.KNIGHT:
+                return "♘" if self.color == Color.WHITE else "♞"
+            case Type.KING:
+                return "♔" if self.color == Color.WHITE else "♚"
+            case Type.QUEEN:
+                return "♕" if self.color == Color.WHITE else "♛"
+            case _:
+                return ""
+
