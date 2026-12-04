@@ -1,5 +1,11 @@
 from Piece import *
 
+def uci_to_int(uci): # assuming 0 is a8 and 63 is h1
+    col = uci[0]
+    row = uci[1]
+
+    return (ord(col) - ord("a")) + ((7 - (int(row) - 1)) * 8)
+
 def debug_print_board(board: list[str], cols: int = 8) -> None:
     if not board:
         print("(empty board)")
@@ -58,5 +64,3 @@ def generate_board(board_string: str):
         board_pos += 1
 
     return board
-
-debug_print_board(generate_board("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R"))
