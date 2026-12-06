@@ -54,6 +54,24 @@ def move_generator():
                     Move(uci_to_int("b7"), uci_to_int("c8"), MoveType.PROMOTE_QUEEN_CAPTURE)
                 ],
                 "Expected the pawn to be able to promote by attacking and promote by capturing on the left and on the right"
+            ),
+            (
+                generate_board("2q5/8/1K6/8/8/8/r6P/1k6"),
+                uci_to_int("h2"),
+                True,
+                [
+                    Move(uci_to_int("h2"), uci_to_int("h3"), MoveType.QUIET)
+                ],
+                "Edge case: Expected the pawn to only move forward (detection of the boards right wrap-around)"
+            ),
+            (
+                generate_board("2q5/8/1K6/8/7r/8/P7/1k6"),
+                uci_to_int("a2"),
+                True,
+                [
+                    Move(uci_to_int("a2"), uci_to_int("a3"), MoveType.QUIET)
+                ],
+                "Edge case: Expected the pawn to only move forward (detection of the boards left wrap-around)"
             )
         ]
 )
