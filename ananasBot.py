@@ -1,4 +1,5 @@
 
+from Bots.ananas_bot.search_move.search import Search
 from Bots.ChessBotList import register_chess_bot
 from Bots.ananas_bot.Piece import Piece, Color, Type
 
@@ -52,29 +53,16 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
 
     print_board(bestBoard)
 
-    """
-    color = player_sequence[1]
-    for x in range(board.shape[0]-1):
-        for y in range(board.shape[1]):
-            if board[x,y] != "p"+color:
-                continue
-            if y > 0 and board[x+1,y-1] != '' and board[x+1,y-1][-1] != color:
-                return (x,y), (x+1,y-1)
-            if y < board.shape[1] - 1 and board[x+1,y+1] != '' and board[x+1,y+1][1] != color:
-                return (x,y), (x+1,y+1)
-            elif board[x+1,y] == '':
-                return (x,y), (x+1,y)
+    is_white = player_sequence[1] == "w"
+    move = Search().randomSearch(bestBoard, is_white)
 
-    return (0,0), (0,0)
-    """
-
-    #TODO: retourner les coups si ce sont aux blanc de jouer
-    if player_sequence[1] == "w":
-        None
+    if is_white:
+        origin = divmod(63 - move.from_square, 8)
+        destination = divmod(63 - move.to_square, 8)
     else:
-        None
+        start = divmod(move.from_square, 8)
+        destination = divmod(move.to_square, 8)
 
-
-    return (0, 0), (0, 0)
+    return origin, destination
 
 register_chess_bot("ananas", ananas_bot)
