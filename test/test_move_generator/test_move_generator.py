@@ -82,3 +82,92 @@ def test_pawm_move(move_generator, board, pawn_to_move, white_to_move, expected,
 
     for move in expected:
         assert move in generated_moves, fail_message
+
+
+@pytest.mark.parametrize(
+        "board,knight_to_move,white_to_move,expected,fail_message",
+        [
+            (
+                generate_board("8/8/8/3N4/8/8/8/8"),
+                uci_to_int("d5"),
+                True,
+                [
+                    Move(uci_to_int("d5"), uci_to_int("c7"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("e7"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("b6"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("f6"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("b4"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("f4"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("c3"), MoveType.QUIET),
+                    Move(uci_to_int("d5"), uci_to_int("e3"), MoveType.QUIET)
+                ],
+                "Expected a lone knight in the center to have 8 quiet moves"
+            ),
+            (
+                generate_board("N7/8/8/8/8/8/8/8"),
+                uci_to_int("a8"),
+                True,
+                [
+                    Move(uci_to_int("a8"), uci_to_int("b6"), MoveType.QUIET),
+                    Move(uci_to_int("a8"), uci_to_int("c7"), MoveType.QUIET)
+                ],
+                "Edge case: Expected a knight in the corner to have only 2 moves and to not wrap around"
+            ),
+            (
+                generate_board("8/8/8/8/7N/8/8/8"),
+                uci_to_int("h4"),
+                True,
+                [
+                    Move(uci_to_int("h4"), uci_to_int("g6"), MoveType.QUIET),
+                    Move(uci_to_int("h4"), uci_to_int("f5"), MoveType.QUIET),
+                    Move(uci_to_int("h4"), uci_to_int("f3"), MoveType.QUIET),
+                    Move(uci_to_int("h4"), uci_to_int("g2"), MoveType.QUIET)
+                ],
+                "Edge case: Expected the knight to not wrap around"
+            ),
+            (
+                generate_board("8/8/2P1P3/1P3P2/3N4/1P3P2/2P1P3/8"),
+                uci_to_int("d4"),
+                True,
+                [],
+                "Expected the knight to not be able to land on its own pieces"
+            ),
+            (
+                generate_board("8/8/2p1b3/1n3p2/3N4/1p3r2/2q1p3/8"),
+                uci_to_int("d4"),
+                True,
+                [
+                    Move(uci_to_int("d4"), uci_to_int("c6"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("e6"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("b5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("f5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("b3"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("f3"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("c2"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("e2"), MoveType.CAPTURE)
+                ],
+                "Expected the knight to be able to capture on all 8 squares"
+            ),
+            (
+                generate_board("8/8/2P1p3/1p3P2/3n4/8/8/8"),
+                uci_to_int("d4"),
+                False,
+                [
+                    Move(uci_to_int("d4"), uci_to_int("c6"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("f5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("b3"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("f3"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("c2"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("e2"), MoveType.QUIET)
+                ],
+                "Expected a black knight to capture white pieces and skip black ones"
+            )
+        ]
+)
+def test_knight_move(move_generator, board, knight_to_move, white_to_move, expected, fail_message):
+    generated_moves = move_generator.generate_knight_moves(knight_to_move, board, white_to_move)
+
+    assert len(generated_moves) == len(expected), fail_message
+
+    for move in expected:
+        assert move in generated_moves, fail_message
