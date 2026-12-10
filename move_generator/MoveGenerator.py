@@ -1,8 +1,13 @@
 from Bots.ananas_bot.Piece import Piece, Type, Color
 from Bots.ananas_bot.move_generator.Move import Move, MoveType
 from Bots.ananas_bot.helpers import dist
+from Bots.ananas_bot.move_generator.RayGenerator import RayGenerator
+from enum import Enum
 
 class MoveGenerator:
+    def __init__(self):
+        self.ray_generator = RayGenerator()
+
     def generate_moves(self, board: list[Piece], white_to_move: bool):
         moving_color = Color.WHITE if white_to_move else Color.BLACK
 
@@ -18,6 +23,8 @@ class MoveGenerator:
                     moves.extend(self.generate_knight_moves(pos, board, white_to_move))
                 case Type.KING:
                     moves.extend(self.generate_king_moves(pos, board, white_to_move))
+                case Type.BISHOP | Type.ROOK | Type.QUEEN:
+                    moves.extend(self.generate_sliding_piece_moves(pos, board))
 
     def generate_pawn_moves(self, pawn_pos: int, board: list[Piece], white_to_move: bool):
         if board[pawn_pos].type != Type.PAWN:
@@ -84,3 +91,5 @@ class MoveGenerator:
         return moves
 
 
+    def generate_sliding_piece_moves(self, sliding_piece_pos: int, board: list[Piece]):
+        return RayGenerator.generate_ray(board, sliding_piece_pos)

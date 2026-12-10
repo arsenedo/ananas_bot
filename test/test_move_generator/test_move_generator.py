@@ -245,5 +245,360 @@ def test_king_move(move_generator, board, king_to_move, white_to_move, expected,
 
     assert len(generated_moves) == len(expected), fail_message
 
+@pytest.mark.parametrize(
+    "board,bishop_to_move,expected,fail_message",
+    [
+        (
+            generate_board("8/8/8/8/4B3/8/8/8"),
+            uci_to_int("e4"),
+            [
+                # South-West moves
+                Move(uci_to_int("e4"), uci_to_int("d3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b1"), MoveType.QUIET),
+
+                # North-East moves
+                Move(uci_to_int("e4"), uci_to_int("f5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h7"), MoveType.QUIET),
+
+                # Nort-West moves
+                Move(uci_to_int("e4"), uci_to_int("d5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b7"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("a8"), MoveType.QUIET),
+
+                # South-East moves
+                Move(uci_to_int("e4"), uci_to_int("f3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h1"), MoveType.QUIET),
+            ],
+            "Expected the bishop to move to correctly in all directions, avoiding wraparounds"
+        ),
+        (
+            generate_board("r1bqkbnr/pppppp1p/2n3p1/8/4B3/4P3/PPPP1PPP/RNBQK1NR"),
+            uci_to_int("e4"),
+            [
+                Move(uci_to_int("e4"), uci_to_int("d3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("f5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g6"), MoveType.CAPTURE),
+
+                Move(uci_to_int("e4"), uci_to_int("f3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("d5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c6"), MoveType.CAPTURE)
+            ],
+            "Expected the bishop to be blocked by it's own pieces while retreating and be able to capture pieces while advancing"
+        ),
+        (
+            generate_board("8/p7/B7/1p6/8/8/8/8"),
+            uci_to_int("a6"),
+            [
+                Move(uci_to_int("a6"), uci_to_int("b5"), MoveType.CAPTURE),
+                Move(uci_to_int("a6"), uci_to_int("b7"), MoveType.QUIET),
+                Move(uci_to_int("a6"), uci_to_int("c8"), MoveType.QUIET),
+            ],
+            "Expected the bishop to be blocked by the left wall, and capture while retreating"
+        ),
+        (
+            generate_board("8/5p2/6B1/5p2/8/8/8/8"),
+            uci_to_int("g6"),
+            [
+                Move(uci_to_int("g6"), uci_to_int("f7"), MoveType.CAPTURE),
+                Move(uci_to_int("g6"), uci_to_int("f5"), MoveType.CAPTURE),
+                Move(uci_to_int("g6"), uci_to_int("h7"), MoveType.QUIET),
+                Move(uci_to_int("g6"), uci_to_int("h5"), MoveType.QUIET)
+            ],
+            "Expected the bishop to be blocked by the right wall, and allowed to capture 2 pieces"
+        )
+    ]
+)
+def test_bishop_move(move_generator, board, bishop_to_move, expected, fail_message):
+    generated_moves = move_generator.generate_sliding_piece_moves(bishop_to_move, board)
+
+    assert len(generated_moves) == len(expected)
+
+    for move in expected:
+        assert move in generated_moves, fail_message
+
+@pytest.mark.parametrize(
+    "board,rook_to_move,expected,fail_message",
+    [
+        (
+            generate_board("8/8/8/8/4R3/8/8/8"),
+            uci_to_int("e4"),
+            [
+                # Down the e-file
+                Move(uci_to_int("e4"), uci_to_int("e3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e1"), MoveType.QUIET),
+                # Up the e-file
+                Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e7"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e8"), MoveType.QUIET),
+
+                # Left along the 4th rank
+                Move(uci_to_int("e4"), uci_to_int("d4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("a4"), MoveType.QUIET),
+                # Right along the 4th rank
+                Move(uci_to_int("e4"), uci_to_int("f4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h4"), MoveType.QUIET),
+            ],
+            "Expected the rook to move correctly along its rank and file, avoiding wraparounds"
+        ),
+        (
+            generate_board("8/8/4p3/8/1P2R1p1/4P3/8/8"),
+            uci_to_int("e4"),
+            [
+                # Up: quiet move, then capture
+                Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e6"), MoveType.CAPTURE),
+
+                # Left: blocked by own pawn on b4
+                Move(uci_to_int("e4"), uci_to_int("d4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c4"), MoveType.QUIET),
+
+                # Right: quiet move, then capture
+                Move(uci_to_int("e4"), uci_to_int("f4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g4"), MoveType.CAPTURE),
+
+                # Down: immediately blocked by own pawn on e3 (no moves)
+            ],
+            "Expected the rook to be blocked by its own pieces and to stop after capturing enemy pieces"
+        ),
+        (
+            generate_board("8/8/8/4P3/3PRP2/4P3/8/8"),
+            uci_to_int("e4"),
+            [],
+            "Expected the rook to have no moves when surrounded by its own pieces"
+        ),
+        (
+            generate_board("8/8/8/4p3/3pRp2/4p3/8/8"),
+            uci_to_int("e4"),
+            [
+                Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("e3"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("d4"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("f4"), MoveType.CAPTURE),
+            ],
+            "Expected the rook to capture adjacent enemy pieces in all four directions and not move past them"
+        ),
+        (
+            generate_board("8/8/8/8/8/8/p7/R7"),
+            uci_to_int("a1"),
+            [
+                Move(uci_to_int("a1"), uci_to_int("a2"), MoveType.CAPTURE),
+                Move(uci_to_int("a1"), uci_to_int("b1"), MoveType.QUIET),
+                Move(uci_to_int("a1"), uci_to_int("c1"), MoveType.QUIET),
+                Move(uci_to_int("a1"), uci_to_int("d1"), MoveType.QUIET),
+                Move(uci_to_int("a1"), uci_to_int("e1"), MoveType.QUIET),
+                Move(uci_to_int("a1"), uci_to_int("f1"), MoveType.QUIET),
+                Move(uci_to_int("a1"), uci_to_int("g1"), MoveType.QUIET),
+                Move(uci_to_int("a1"), uci_to_int("h1"), MoveType.QUIET),
+            ],
+            "Expected the rook in the corner to be bounded by the left and bottom walls and capture upwards"
+        ),
+        (
+            generate_board("8/7p/8/7R/8/8/8/8"),
+            uci_to_int("h5"),
+            [
+                # Up: quiet move, then capture
+                Move(uci_to_int("h5"), uci_to_int("h6"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("h7"), MoveType.CAPTURE),
+
+                # Down
+                Move(uci_to_int("h5"), uci_to_int("h4"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("h3"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("h2"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("h1"), MoveType.QUIET),
+
+                # Left
+                Move(uci_to_int("h5"), uci_to_int("g5"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("f5"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("e5"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("d5"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("c5"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("b5"), MoveType.QUIET),
+                Move(uci_to_int("h5"), uci_to_int("a5"), MoveType.QUIET),
+            ],
+            "Expected the rook to be blocked by the right wall (no wrap to the a-file) and capture while advancing"
+        ),
+    ]
+)
+def test_rook_move(move_generator, board, rook_to_move, expected, fail_message):
+    generated_moves = move_generator.generate_sliding_piece_moves(rook_to_move, board)
+
+    assert len(generated_moves) == len(expected)
+
+    for move in expected:
+        assert move in generated_moves, fail_message
+
+@pytest.mark.parametrize(
+    "board,queen_to_move,expected,fail_message",
+    [
+        (
+            generate_board("8/8/8/8/4Q3/8/8/8"),
+            uci_to_int("e4"),
+            [
+                # Up the e-file
+                Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e7"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e8"), MoveType.QUIET),
+                # Down the e-file
+                Move(uci_to_int("e4"), uci_to_int("e3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e1"), MoveType.QUIET),
+                # Left along the 4th rank
+                Move(uci_to_int("e4"), uci_to_int("d4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("a4"), MoveType.QUIET),
+                # Right along the 4th rank
+                Move(uci_to_int("e4"), uci_to_int("f4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h4"), MoveType.QUIET),
+                # Up-right diagonal
+                Move(uci_to_int("e4"), uci_to_int("f5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h7"), MoveType.QUIET),
+                # Up-left diagonal
+                Move(uci_to_int("e4"), uci_to_int("d5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b7"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("a8"), MoveType.QUIET),
+                # Down-right diagonal
+                Move(uci_to_int("e4"), uci_to_int("f3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h1"), MoveType.QUIET),
+                # Down-left diagonal
+                Move(uci_to_int("e4"), uci_to_int("d3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b1"), MoveType.QUIET),
+            ],
+            "Expected the queen to move correctly in all 8 directions on an empty board, avoiding wraparounds"
+        ),
+        (
+            generate_board("8/7p/4p3/8/1P2Q1p1/8/2P5/8"),
+            uci_to_int("e4"),
+            [
+                # Up: quiet move, then capture
+                Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e6"), MoveType.CAPTURE),
+
+                # Down: open
+                Move(uci_to_int("e4"), uci_to_int("e3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("e1"), MoveType.QUIET),
+
+                # Left: blocked by own pawn on b4
+                Move(uci_to_int("e4"), uci_to_int("d4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c4"), MoveType.QUIET),
+
+                # Right: quiet move, then capture
+                Move(uci_to_int("e4"), uci_to_int("f4"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g4"), MoveType.CAPTURE),
+
+                # Up-right: two quiet moves, then capture
+                Move(uci_to_int("e4"), uci_to_int("f5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h7"), MoveType.CAPTURE),
+
+                # Up-left: open
+                Move(uci_to_int("e4"), uci_to_int("d5"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("c6"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("b7"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("a8"), MoveType.QUIET),
+
+                # Down-right: open
+                Move(uci_to_int("e4"), uci_to_int("f3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("g2"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("h1"), MoveType.QUIET),
+
+                # Down-left: blocked by own pawn on c2
+                Move(uci_to_int("e4"), uci_to_int("d3"), MoveType.QUIET),
+            ],
+            "Expected the queen to be blocked by its own pieces, stop after captures, and slide freely in open directions"
+        ),
+        (
+            generate_board("8/8/8/3PPP2/3PQP2/3PPP2/8/8"),
+            uci_to_int("e4"),
+            [],
+            "Expected the queen to have no moves when surrounded by its own pieces"
+        ),
+        (
+            generate_board("8/8/8/3ppp2/3pQp2/3ppp2/8/8"),
+            uci_to_int("e4"),
+            [
+                Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("e3"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("d4"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("f4"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("d5"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("f5"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("d3"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("f3"), MoveType.CAPTURE),
+            ],
+            "Expected the queen to capture adjacent enemy pieces in all 8 directions and not move past them"
+        ),
+        (
+            generate_board("8/8/8/8/8/8/pp6/Qp6"),
+            uci_to_int("a1"),
+            [
+                Move(uci_to_int("a1"), uci_to_int("a2"), MoveType.CAPTURE),
+                Move(uci_to_int("a1"), uci_to_int("b2"), MoveType.CAPTURE),
+                Move(uci_to_int("a1"), uci_to_int("b1"), MoveType.CAPTURE),
+            ],
+            "Expected the queen in the corner to be bounded by the left and bottom walls and capture all three adjacent pieces"
+        ),
+        (
+            generate_board("8/8/8/8/7Q/8/8/8"),
+            uci_to_int("h4"),
+            [
+                # Up the h-file
+                Move(uci_to_int("h4"), uci_to_int("h5"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("h6"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("h7"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("h8"), MoveType.QUIET),
+                # Down the h-file
+                Move(uci_to_int("h4"), uci_to_int("h3"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("h2"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("h1"), MoveType.QUIET),
+                # Left along the 4th rank
+                Move(uci_to_int("h4"), uci_to_int("g4"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("f4"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("e4"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("d4"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("c4"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("b4"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("a4"), MoveType.QUIET),
+                # Up-left diagonal
+                Move(uci_to_int("h4"), uci_to_int("g5"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("f6"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("e7"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("d8"), MoveType.QUIET),
+                # Down-left diagonal
+                Move(uci_to_int("h4"), uci_to_int("g3"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("f2"), MoveType.QUIET),
+                Move(uci_to_int("h4"), uci_to_int("e1"), MoveType.QUIET),
+            ],
+            "Expected the queen to be blocked by the right wall, with no wrap to the a-file on the rank or diagonals"
+        ),
+        (
+            generate_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"),
+            uci_to_int("d1"),
+            [],
+            "Expected the queen to have no moves in the starting position"
+        ),
+    ]
+)
+def test_queen_move(move_generator, board, queen_to_move, expected, fail_message):
+    generated_moves = move_generator.generate_sliding_piece_moves(queen_to_move, board)
+
+    assert len(generated_moves) == len(expected)
+
     for move in expected:
         assert move in generated_moves, fail_message
