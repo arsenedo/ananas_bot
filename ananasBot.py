@@ -5,7 +5,7 @@ from Bots.ananas_bot.Piece import Piece, Color, Type
 """ Fonction print_board de visualisation, faite par IA"""
 def print_board(board: list[Piece]) -> None:
     print("    " + " ".join(str(y) for y in range(8)))
-    for x in range(7, -1, -1):
+    for x in range(8):
         cases = [str(board[x * 8 + y]) or "·" for y in range(8)]
         print(f" {x}  " + " ".join(cases))
     print()
@@ -46,6 +46,10 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
                     case _:
                         print("ERROR PIECE UNRECOGNISED")
 
+    print(player_sequence[1])
+    if player_sequence[1] == "w" :
+        bestBoard.reverse()
+
     print_board(bestBoard)
 
     """
@@ -63,6 +67,13 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
 
     return (0,0), (0,0)
     """
+
+    #TODO: retourner les coups si ce sont aux blanc de jouer
+    if player_sequence[1] == "w":
+        None
+    else:
+        None
+
 
     return (0, 0), (0, 0)
 
