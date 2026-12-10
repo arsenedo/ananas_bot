@@ -12,6 +12,14 @@ def int_to_uci(pos):
 
     return f"{col}{row}"
 
+def dist(from_square: int, to_square: int):
+        vertical_distance = abs((from_square // 8 + 1) - (to_square // 8 + 1))
+        print(vertical_distance)
+        horizontal_distance = abs((from_square % 8) - (to_square % 8))
+        print(horizontal_distance)
+
+        return vertical_distance + horizontal_distance
+
 def debug_print_board(board: list[str], cols: int = 8) -> None:
     if not board:
         print("(empty board)")

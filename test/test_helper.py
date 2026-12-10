@@ -1,5 +1,5 @@
 import pytest
-from Bots.ananas_bot.helpers import uci_to_int, int_to_uci
+from Bots.ananas_bot.helpers import uci_to_int, int_to_uci, dist
 
 UCI_TO_SQUARES = [
     ("a8", 0), ("b8", 1), ("c8", 2), ("d8", 3), ("e8", 4), ("f8", 5), ("g8", 6), ("h8", 7),
@@ -26,3 +26,16 @@ def test_from_uci_to_square(uci, expected):
 )
 def test_from_square_to_uci(pos, expected):
     assert int_to_uci(pos) == expected
+
+@pytest.mark.parametrize(
+        "from_square,to_square,expected",
+        [
+            (uci_to_int("c3"), uci_to_int("d5"), 3),
+            (uci_to_int("d1"), uci_to_int("h5"), 8),
+            (uci_to_int("h2"), uci_to_int("a2"), 7),
+            (uci_to_int("a2"), uci_to_int("h4"), 9)
+
+        ]
+)
+def test_dist(from_square, to_square, expected):
+    assert dist(from_square, to_square) == expected
