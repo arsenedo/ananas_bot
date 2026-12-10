@@ -14,6 +14,8 @@ class MoveGenerator:
             match piece.type:
                 case Type.PAWN:
                     moves.extend(self.generate_pawn_moves(pos, board, white_to_move))
+                case Type.KNIGHT:
+                    moves.extend(self.generate_knight_moves(pos, board, white_to_move))
 
     def generate_pawn_moves(self, pawn_pos: int, board: list[Piece], white_to_move: bool):
         if board[pawn_pos].type != Type.PAWN:
@@ -35,3 +37,27 @@ class MoveGenerator:
             moves.append(Move(pawn_pos, capture_square_left, MoveType.CAPTURE if not is_attack_promoting else MoveType.PROMOTE_QUEEN_CAPTURE))
 
         return moves
+
+    def generate_knight_moves(self, knight_pos, board, white_to_move):
+        if board[knight_pos].type != Type.KNIGHT:
+            return []
+
+        moving_color = Color.WHITE if white_to_move else Color.BLACK
+
+        moves: list[Move] = []
+
+        possible_move = [-17, -15, -10, -6, 6, 10, 15, 17]
+
+        for offset in possible_move :
+            target = knight_pos + offset
+            if dist(knight_pos, target) == 3 and target >= 0 and target <= 63:
+                if board[target].color != moving_color :
+                    if board[target].type != Type.EMPTY:
+                        moves.append(Move(knight_pos, target, MoveType.CAPTURE))
+                    else :
+                        moves.append(Move(knight_pos, target, MoveType.QUIET))
+
+        return moves
+
+
+

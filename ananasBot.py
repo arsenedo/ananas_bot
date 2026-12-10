@@ -2,6 +2,14 @@
 from Bots.ChessBotList import register_chess_bot
 from Bots.ananas_bot.Piece import Piece, Color, Type
 
+""" Fonction print_board de visualisation, faite par IA"""
+def print_board(board: list[Piece]) -> None:
+    print("    " + " ".join(str(y) for y in range(8)))
+    for x in range(7, -1, -1):
+        cases = [str(board[x * 8 + y]) or "·" for y in range(8)]
+        print(f" {x}  " + " ".join(cases))
+    print()
+
 
 def ananas_bot(player_sequence, board, time_budget, **kwargs):
 
@@ -9,10 +17,9 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
 
     for lin in board:
         for col in lin:
-            print(col)
             couleur: Color
             if col == '' :
-                bestBoard.append(Piece(Color.NONE, Type.EMPTY))
+                bestBoard.append(Piece(Type.EMPTY, Color.NONE))
 
             else :
                 match col[1]:
@@ -25,19 +32,21 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
 
                 match col[0]:
                     case "p":
-                        bestBoard.append(Piece(couleur, Type.PAWN))
+                        bestBoard.append(Piece(Type.PAWN, couleur))
                     case "r":
-                        bestBoard.append(Piece(couleur, Type.ROOK))
+                        bestBoard.append(Piece(Type.ROOK, couleur))
                     case "n":
-                        bestBoard.append(Piece(couleur, Type.KNIGHT))
+                        bestBoard.append(Piece(Type.KNIGHT, couleur))
                     case "b":
-                        bestBoard.append(Piece(couleur, Type.BISHOP))
+                        bestBoard.append(Piece(Type.BISHOP, couleur))
                     case "q":
-                        bestBoard.append(Piece(couleur, Type.QUEEN))
+                        bestBoard.append(Piece(Type.QUEEN, couleur))
                     case "k":
-                        bestBoard.append(Piece(couleur, Type.KING))
+                        bestBoard.append(Piece(Type.KING, couleur))
                     case _:
                         print("ERROR PIECE UNRECOGNISED")
+
+    print_board(bestBoard)
 
     """
     color = player_sequence[1]
@@ -54,5 +63,7 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
 
     return (0,0), (0,0)
     """
+
+    return (0, 0), (0, 0)
 
 register_chess_bot("ananas", ananas_bot)
