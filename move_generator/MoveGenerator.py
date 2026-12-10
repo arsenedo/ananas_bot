@@ -16,6 +16,8 @@ class MoveGenerator:
                     moves.extend(self.generate_pawn_moves(pos, board, white_to_move))
                 case Type.KNIGHT:
                     moves.extend(self.generate_knight_moves(pos, board, white_to_move))
+                case Type.KING:
+                    moves.extend(self.generate_king_moves(pos, board, white_to_move))
 
     def generate_pawn_moves(self, pawn_pos: int, board: list[Piece], white_to_move: bool):
         if board[pawn_pos].type != Type.PAWN:
@@ -59,5 +61,26 @@ class MoveGenerator:
 
         return moves
 
+
+    def generate_king_moves(self, king_pos, board, white_to_move):
+        if board[king_pos].type != Type.KING:
+            return []
+
+        moving_color = Color.WHITE if white_to_move else Color.BLACK
+
+        moves: list[Move] = []
+
+        possible_move = [-9, -8, -7, -1, 1, 7, 8, 9]
+
+        for offset in possible_move :
+            target = king_pos + offset
+            if dist(king_pos, target) in (1, 2) and target >= 0 and target <= 63:
+                if board[target].color != moving_color :
+                    if board[target].type != Type.EMPTY:
+                        moves.append(Move(king_pos, target, MoveType.CAPTURE))
+                    else :
+                        moves.append(Move(king_pos, target, MoveType.QUIET))
+
+        return moves
 
 

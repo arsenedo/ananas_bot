@@ -171,3 +171,79 @@ def test_knight_move(move_generator, board, knight_to_move, white_to_move, expec
 
     for move in expected:
         assert move in generated_moves, fail_message
+
+@pytest.mark.parametrize(
+        "board,king_to_move,white_to_move,expected,fail_message",
+        [
+            (
+                generate_board("8/8/8/8/3K4/8/8/8"),
+                uci_to_int("d4"),
+                True,
+                [
+                    Move(uci_to_int("d4"), uci_to_int("c5"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("d5"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("e5"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("c4"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("e4"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("c3"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("d3"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("e3"), MoveType.QUIET)
+                ],
+                "Expected a lone king in the center to have 8 quiet moves"
+            ),
+            (
+                generate_board("8/8/8/2rqb3/2nKp3/2bpr3/8/8"),
+                uci_to_int("d4"),
+                True,
+                [
+                    Move(uci_to_int("d4"), uci_to_int("c5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("d5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("e5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("c4"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("e4"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("c3"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("d3"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("e3"), MoveType.CAPTURE)
+                ],
+                "Expected the king to be able to capture all 8 surrounding enemy pieces"
+            ),
+            (
+                generate_board("8/8/8/2RQB3/2NKP3/2BPR3/8/8"),
+                uci_to_int("d4"),
+                True,
+                [],
+                "Expected the king to not be able to move when surrounded by its own pieces"
+            ),
+            (
+                generate_board("8/8/8/2r1B3/2PKn3/2Nq4/8/8"),
+                uci_to_int("d4"),
+                True,
+                [
+                    Move(uci_to_int("d4"), uci_to_int("c5"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("e4"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("d3"), MoveType.CAPTURE),
+                    Move(uci_to_int("d4"), uci_to_int("d5"), MoveType.QUIET),
+                    Move(uci_to_int("d4"), uci_to_int("e3"), MoveType.QUIET)
+                ],
+                "Expected the king to capture enemies, move to empty squares and skip its own pieces"
+            ),
+            (
+                generate_board("K7/8/8/8/8/8/8/8"),
+                uci_to_int("a8"),
+                True,
+                [
+                    Move(uci_to_int("a8"), uci_to_int("b8"), MoveType.QUIET),
+                    Move(uci_to_int("a8"), uci_to_int("a7"), MoveType.QUIET),
+                    Move(uci_to_int("a8"), uci_to_int("b7"), MoveType.QUIET)
+                ],
+                "Edge case: Expected a king in the top-left corner to have only 3 moves"
+            )
+        ]
+)
+def test_king_move(move_generator, board, king_to_move, white_to_move, expected, fail_message):
+    generated_moves = move_generator.generate_king_moves(king_to_move, board, white_to_move)
+
+    assert len(generated_moves) == len(expected), fail_message
+
+    for move in expected:
+        assert move in generated_moves, fail_message
