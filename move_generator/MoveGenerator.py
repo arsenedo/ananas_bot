@@ -25,6 +25,7 @@ class MoveGenerator:
                     moves.extend(self.generate_king_moves(pos, board, white_to_move))
                 case Type.BISHOP | Type.ROOK | Type.QUEEN:
                     moves.extend(self.generate_sliding_piece_moves(pos, board))
+        return moves
 
     def generate_pawn_moves(self, pawn_pos: int, board: list[Piece], white_to_move: bool):
         if board[pawn_pos].type != Type.PAWN:
