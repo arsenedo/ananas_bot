@@ -72,10 +72,219 @@ def move_generator():
                     Move(uci_to_int("a2"), uci_to_int("a3"), MoveType.QUIET)
                 ],
                 "Edge case: Expected the pawn to only move forward (detection of the boards left wrap-around)"
-            )
+            ),
+            (
+                generate_board("8/8/8/8/8/3pp3/4P3/8"),
+                uci_to_int("e2"),
+                True,
+                [Move(uci_to_int("e2"), uci_to_int("d3"), MoveType.CAPTURE)],
+                "Expected the pawn to be blocked forward but still able to capture diagonally"
+            ),
+            (
+                generate_board("8/8/8/8/8/4N3/4P3/8"),
+                uci_to_int("e2"),
+                True,
+                [],
+                "Expected the pawn to be blocked by its own piece"
+            ),
+            (
+                generate_board("8/8/8/8/8/3N1N2/4P3/8"),
+                uci_to_int("e2"),
+                True,
+                [Move(uci_to_int("e2"), uci_to_int("e3"), MoveType.QUIET)],
+                "Expected the pawn to not capture its own pieces diagonally"
+            ),
+            (
+                generate_board("8/8/8/8/4P3/3ppp2/8/8"),
+                uci_to_int("e4"),
+                True,
+                [Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.QUIET)],
+                "Expected the white pawn to never move or capture backwards (down the board)"
+            ),
+            (
+                generate_board("8/8/8/3p4/4P3/8/8/8"),
+                uci_to_int("e4"),
+                True,
+                [
+                    Move(uci_to_int("e4"), uci_to_int("e5"), MoveType.QUIET),
+                    Move(uci_to_int("e4"), uci_to_int("d5"), MoveType.CAPTURE),
+                ],
+                "Expected the pawn to move forward and capture only on the left"
+            ),
+            # --- promotion edge cases ---
+            (
+                generate_board("1r6/1P6/8/8/8/8/8/8"),
+                uci_to_int("b7"),
+                True,
+                [],
+                "Expected the promoting pawn to be blocked by an enemy piece directly ahead"
+            ),
+            (
+                generate_board("rr6/1P6/8/8/8/8/8/8"),
+                uci_to_int("b7"),
+                True,
+                [Move(uci_to_int("b7"), uci_to_int("a8"), MoveType.PROMOTE_QUEEN_CAPTURE)],
+                "Expected a blocked promoting pawn to still promote by capturing diagonally"
+            ),
+            (
+                generate_board("N1N5/1P6/8/8/8/8/8/8"),
+                uci_to_int("b7"),
+                True,
+                [Move(uci_to_int("b7"), uci_to_int("b8"), MoveType.PROMOTE_QUEEN)],
+                "Expected the promoting pawn to not capture its own pieces diagonally"
+            ),
+            (
+                generate_board("1r6/P7/8/8/8/8/8/7r"),
+                uci_to_int("a7"),
+                True,
+                [
+                    Move(uci_to_int("a7"), uci_to_int("a8"), MoveType.PROMOTE_QUEEN),
+                    Move(uci_to_int("a7"), uci_to_int("b8"), MoveType.PROMOTE_QUEEN_CAPTURE),
+                ],
+                "Edge case: a7 left capture is index -1, which must not wrap to h1"
+            ),
+            (
+                generate_board("6r1/r6P/8/8/8/8/8/8"),
+                uci_to_int("h7"),
+                True,
+                [
+                    Move(uci_to_int("h7"), uci_to_int("h8"), MoveType.PROMOTE_QUEEN),
+                    Move(uci_to_int("h7"), uci_to_int("g8"), MoveType.PROMOTE_QUEEN_CAPTURE),
+                ],
+                "Edge case: h7 right capture must not wrap onto a7"
+            ),
+            # --- valid captures on the edge files ---
+            (
+                generate_board("8/8/8/8/8/1p6/P7/8"),
+                uci_to_int("a2"),
+                True,
+                [
+                    Move(uci_to_int("a2"), uci_to_int("a3"), MoveType.QUIET),
+                    Move(uci_to_int("a2"), uci_to_int("b3"), MoveType.CAPTURE),
+                ],
+                "Expected the a-file pawn to still capture toward the center"
+            ),
+            (
+                generate_board("8/8/8/8/8/6p1/7P/8"),
+                uci_to_int("h2"),
+                True,
+                [
+                    Move(uci_to_int("h2"), uci_to_int("h3"), MoveType.QUIET),
+                    Move(uci_to_int("h2"), uci_to_int("g3"), MoveType.CAPTURE),
+                ],
+                "Expected the h-file pawn to still capture toward the center"
+            ),
         ]
 )
-def test_pawm_move(move_generator, board, pawn_to_move, white_to_move, expected, fail_message):
+def test_white_pawn_move(move_generator, board, pawn_to_move, white_to_move, expected, fail_message):
+    generated_moves = move_generator.generate_pawn_moves(pawn_to_move, board, white_to_move)
+
+    assert len(generated_moves) == len(expected)
+
+    for move in expected:
+        assert move in generated_moves, fail_message
+
+@pytest.mark.parametrize(
+    "board,pawn_to_move,white_to_move,expected,fail_message",
+    [
+        (
+            generate_board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"),
+            uci_to_int("e7"),
+            False,
+            [Move(uci_to_int("e7"), uci_to_int("e6"), MoveType.QUIET)],
+            "Expected the black pawn to only move forward (down the board)"
+        ),
+        (
+            generate_board("8/8/8/8/4p3/3P1P2/8/8"),
+            uci_to_int("e4"),
+            False,
+            [
+                Move(uci_to_int("e4"), uci_to_int("e3"), MoveType.QUIET),
+                Move(uci_to_int("e4"), uci_to_int("d3"), MoveType.CAPTURE),
+                Move(uci_to_int("e4"), uci_to_int("f3"), MoveType.CAPTURE),
+            ],
+            "Expected the black pawn to be able to move forward, capture on the left and on the right"
+        ),
+        (
+            generate_board("8/8/8/3p4/3P4/8/8/8"),
+            uci_to_int("d5"),
+            False,
+            [],
+            "Expected the black pawn to not be able to move as it's blocked by an enemy pawn"
+        ),
+        (
+            generate_board("8/8/8/3p4/2ppp3/8/8/8"),
+            uci_to_int("d5"),
+            False,
+            [],
+            "Expected the black pawn to be blocked by its own piece and not capture its own pieces diagonally"
+        ),
+        (
+            generate_board("8/8/3PPP2/4p3/8/8/8/8"),
+            uci_to_int("e5"),
+            False,
+            [Move(uci_to_int("e5"), uci_to_int("e4"), MoveType.QUIET)],
+            "Expected the black pawn to never move or capture backwards (up the board)"
+        ),
+        (
+            generate_board("8/8/8/8/8/K7/1p6/7k"),
+            uci_to_int("b2"),
+            False,
+            [Move(uci_to_int("b2"), uci_to_int("b1"), MoveType.PROMOTE_QUEEN)],
+            "Expected the black pawn to be able to promote"
+        ),
+        (
+            generate_board("1K6/8/8/8/8/1k6/1p6/R1Q5"),
+            uci_to_int("b2"),
+            False,
+            [
+                Move(uci_to_int("b2"), uci_to_int("b1"), MoveType.PROMOTE_QUEEN),
+                Move(uci_to_int("b2"), uci_to_int("a1"), MoveType.PROMOTE_QUEEN_CAPTURE),
+                Move(uci_to_int("b2"), uci_to_int("c1"), MoveType.PROMOTE_QUEEN_CAPTURE),
+            ],
+            "Expected the black pawn to be able to promote by advancing and by capturing on the left and on the right"
+        ),
+        (
+            generate_board("8/7p/8/R7/8/8/8/8"),
+            uci_to_int("h7"),
+            False,
+            [Move(uci_to_int("h7"), uci_to_int("h6"), MoveType.QUIET)],
+            "Edge case: Expected the pawn to only move forward (detection of the board's right wrap-around, h7 +9 lands on a5)"
+        ),
+        (
+            generate_board("8/p6R/8/8/8/8/8/8"),
+            uci_to_int("a7"),
+            False,
+            [Move(uci_to_int("a7"), uci_to_int("a6"), MoveType.QUIET)],
+            "Edge case: Expected the pawn to only move forward (detection of the board's left wrap-around, a7 +7 lands on h7)"
+        ),
+        (
+            generate_board("8/8/8/8/8/8/7p/6R1"),
+            uci_to_int("h2"),
+            False,
+            [
+                Move(uci_to_int("h2"), uci_to_int("h1"), MoveType.PROMOTE_QUEEN),
+                Move(uci_to_int("h2"), uci_to_int("g1"), MoveType.PROMOTE_QUEEN_CAPTURE),
+            ],
+            "Edge case: Expected the h-file pawn to promote and capture left without a right capture going out of bounds (h2 +9 = 64)"
+        ),
+        (
+            generate_board("8/8/8/8/8/8/p6R/8"),
+            uci_to_int("a2"),
+            False,
+            [Move(uci_to_int("a2"), uci_to_int("a1"), MoveType.PROMOTE_QUEEN)],
+            "Edge case: Expected the a-file pawn to promote without a left-wrap capture onto h2 (a2 +7 = 55)"
+        ),
+                (
+            generate_board("8/8/8/8/8/8/1p6/RR6"),
+            uci_to_int("b2"),
+            False,
+            [Move(uci_to_int("b2"), uci_to_int("a1"), MoveType.PROMOTE_QUEEN_CAPTURE)],
+            "Expected a blocked promoting pawn to still be able to promote by capturing diagonally"
+        ),
+    ]
+)
+def test_black_pawn_move(move_generator, board, pawn_to_move, white_to_move, expected, fail_message):
     generated_moves = move_generator.generate_pawn_moves(pawn_to_move, board, white_to_move)
 
     assert len(generated_moves) == len(expected)

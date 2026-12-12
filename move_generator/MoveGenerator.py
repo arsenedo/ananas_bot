@@ -40,9 +40,9 @@ class MoveGenerator:
 
         if (board[attack_square].type == Type.EMPTY):
             moves.append(Move(pawn_pos, attack_square, MoveType.QUIET if not is_attack_promoting else MoveType.PROMOTE_QUEEN))
-        if (board[capture_square_right].type != Type.EMPTY and board[capture_square_right].color != moving_color and dist(pawn_pos, capture_square_right) == 2):
+        if ((0 <= capture_square_right <= 63) and (board[capture_square_right].type != Type.EMPTY) and (board[capture_square_right].color != moving_color) and dist(pawn_pos, capture_square_right) == 2):
             moves.append(Move(pawn_pos, capture_square_right, MoveType.CAPTURE if not is_attack_promoting else MoveType.PROMOTE_QUEEN_CAPTURE))
-        if (board[capture_square_left].type != Type.EMPTY and board[capture_square_left].color != moving_color and dist(pawn_pos, capture_square_left) == 2):
+        if ((0 <= capture_square_left <= 63) and (board[capture_square_left].type != Type.EMPTY) and (board[capture_square_left].color != moving_color) and dist(pawn_pos, capture_square_left) == 2):
             moves.append(Move(pawn_pos, capture_square_left, MoveType.CAPTURE if not is_attack_promoting else MoveType.PROMOTE_QUEEN_CAPTURE))
 
         return moves

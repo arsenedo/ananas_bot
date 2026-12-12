@@ -12,7 +12,6 @@ def print_board(board: list[Piece]) -> None:
 
 
 def ananas_bot(player_sequence, board, time_budget, **kwargs):
-
     bestBoard: list[Piece] = []
 
     for lin in board:
