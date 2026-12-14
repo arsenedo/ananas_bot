@@ -59,7 +59,7 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
         origin = divmod(63 - move.from_square, 8)
         destination = divmod(63 - move.to_square, 8)
     else:
-        start = divmod(move.from_square, 8)
+        origin = divmod(move.from_square, 8)
         destination = divmod(move.to_square, 8)
 
     return origin, destination
