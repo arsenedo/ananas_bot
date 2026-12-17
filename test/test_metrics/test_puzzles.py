@@ -1,7 +1,8 @@
 import pytest
 from Bots.ananas_bot.move_generator.MoveGenerator import MoveGenerator
 from Bots.ananas_bot.search.Search import Search
-from Bots.ananas_bot.helpers import generate_board, generate_moves, int_to_uci
+from Bots.ananas_bot.helpers.generation_helpers import generate_board, generate_moves
+from Bots.ananas_bot.helpers.translation_helpers import int_to_uci
 @pytest.fixture
 def search():
     return Search()

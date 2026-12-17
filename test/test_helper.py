@@ -1,5 +1,6 @@
 import pytest
-from Bots.ananas_bot.helpers import uci_to_int, int_to_uci, dist
+from Bots.ananas_bot.helpers.helpers import dist
+from Bots.ananas_bot.helpers.translation_helpers import uci_to_int, int_to_uci
 
 UCI_TO_SQUARES = [
     ("a8", 0), ("b8", 1), ("c8", 2), ("d8", 3), ("e8", 4), ("f8", 5), ("g8", 6), ("h8", 7),

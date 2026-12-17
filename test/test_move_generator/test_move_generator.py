@@ -1,4 +1,5 @@
-from Bots.ananas_bot.helpers import generate_board, uci_to_int
+from Bots.ananas_bot.helpers.generation_helpers import generate_board
+from Bots.ananas_bot.helpers.translation_helpers import uci_to_int
 from Bots.ananas_bot.move_generator.MoveGenerator import MoveGenerator
 from Bots.ananas_bot.move_generator.Move import Move, MoveType
 import pytest

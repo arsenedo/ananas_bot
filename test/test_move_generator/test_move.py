@@ -1,6 +1,6 @@
 import pytest
 from Bots.ananas_bot.move_generator.Move import Move, MoveType
-from Bots.ananas_bot.helpers import uci_to_int
+from Bots.ananas_bot.helpers.translation_helpers import uci_to_int
 
 @pytest.mark.parametrize(
     "move,expected",

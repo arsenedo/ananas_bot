@@ -1,5 +1,5 @@
 from enum import Enum
-from Bots.ananas_bot.helpers import int_to_uci
+from Bots.ananas_bot.helpers.translation_helpers import int_to_uci
 
 class MoveType(Enum):
     QUIET = 0

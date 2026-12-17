@@ -1,6 +1,6 @@
 from Bots.ananas_bot.Piece import Piece, Type, Color
 from Bots.ananas_bot.move_generator.Move import Move, MoveType
-from Bots.ananas_bot.helpers import dist
+from Bots.ananas_bot.helpers.helpers import dist
 from Bots.ananas_bot.move_generator.RayGenerator import RayGenerator
 from enum import Enum
 
