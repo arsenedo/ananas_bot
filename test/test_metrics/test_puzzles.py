@@ -1,8 +1,18 @@
+import json
+from pathlib import Path
 import pytest
 from Bots.ananas_bot.move_generator.MoveGenerator import MoveGenerator
 from Bots.ananas_bot.search.Search import Search
 from Bots.ananas_bot.helpers.generation_helpers import generate_board, generate_moves
 from Bots.ananas_bot.helpers.translation_helpers import int_to_uci
+
+def load_puzzles(path: str = "puzzles.json"):
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [
+        pytest.param(item["puzzle"], id=f"{item['id']}_r{item['rating']}")
+        for item in data
+    ]
+
 @pytest.fixture
 def search():
     return Search()
@@ -13,9 +23,7 @@ def move_generator():
 
 @pytest.mark.parametrize(
         "puzzle",
-        [
-            ("5rk1/1p3ppp/pq3b2/8/8/1P1Q1N2/P4PPP/3R2K1 w,d3d6 f8d8 d6d8 f6d8")
-        ]
+        load_puzzles("Bots/ananas_bot/test/test_metrics/puzzles.json")
 )
 def test_puzzles(move_generator, search, puzzle: str):
     split_puzzle = puzzle.split(",")
@@ -30,5 +38,5 @@ def test_puzzles(move_generator, search, puzzle: str):
         if i % 2 == 0:
             move_generator.make_move(board, move)
         else:
-            best_move = search.search_best_move(board, is_player_white, 4)
-            assert best_move == moves[i], f"Player did not perform the best move! Ananas tried: {int_to_uci(best_move)}, actual best move is: {moves[i]}"
+            best_move = search.search_best_move(board, is_player_white, 3)
+            assert best_move == moves[i]

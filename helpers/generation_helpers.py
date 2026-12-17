@@ -1,4 +1,6 @@
 from Bots.ananas_bot.Piece import Type, Color, Piece
+from Bots.ananas_bot.move_generator.Move import Move, MoveType
+from Bots.ananas_bot.helpers.translation_helpers import uci_to_int
 
 def generate_piece(char: str):
     piece_type = None
@@ -40,3 +42,17 @@ def generate_board(fen_board: str):
         board_pos += 1
 
     return board
+
+def generate_moves(board: list[Piece], moves_str: str):
+    # d3d6 f8d8 d6d8 f6d8 (each move written like: fromto)
+    moves_split = moves_str.split(" ")
+
+    moves: list[Move] = []
+    for move in moves_split:
+        from_square = uci_to_int(move[:2])
+        to_square = uci_to_int(move[2:4])
+        move_type = MoveType.QUIET
+        if board[to_square].type != Type.EMPTY:
+            move_type = MoveType.CAPTURE
+        moves.append(Move(from_square, to_square, move_type))
+    return moves
