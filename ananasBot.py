@@ -1,6 +1,7 @@
 
 from Bots.ChessBotList import register_chess_bot
 from Bots.ananas_bot.Piece import Piece, Color, Type
+from Bots.ananas_bot.search.Search import Search
 
 """ Fonction print_board de visualisation, faite par IA"""
 def print_board(board: list[Piece]) -> None:
@@ -12,6 +13,7 @@ def print_board(board: list[Piece]) -> None:
 
 
 def ananas_bot(player_sequence, board, time_budget, **kwargs):
+    search = Search()
     bestBoard: list[Piece] = []
 
     for lin in board:
@@ -67,13 +69,18 @@ def ananas_bot(player_sequence, board, time_budget, **kwargs):
     return (0,0), (0,0)
     """
 
-    #TODO: retourner les coups si ce sont aux blanc de jouer
-    if player_sequence[1] == "w":
-        None
+    is_white = player_sequence[1] == "w"
+    move = search.search_best_move(bestBoard, is_white, 3)
+
+    if is_white:
+        origin = divmod(63 - move.from_square, 8)
+        destination = divmod(63 - move.to_square, 8)
     else:
-        None
+        origin = divmod(move.from_square, 8)
+        destination = divmod(move.to_square, 8)
 
 
-    return (0, 0), (0, 0)
+
+    return origin, destination
 
 register_chess_bot("ananas", ananas_bot)

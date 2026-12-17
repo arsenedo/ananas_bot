@@ -14,9 +14,7 @@ def int_to_uci(pos):
 
 def dist(from_square: int, to_square: int):
         vertical_distance = abs((from_square // 8 + 1) - (to_square // 8 + 1))
-        print(vertical_distance)
         horizontal_distance = abs((from_square % 8) - (to_square % 8))
-        print(horizontal_distance)
 
         return vertical_distance + horizontal_distance
 

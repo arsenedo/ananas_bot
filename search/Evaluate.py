@@ -13,8 +13,8 @@ MOBILITY_WEIGHT = 0.1
 
 class Evaluate:
     @staticmethod
-    def get_material_score(board: list[Piece], white_to_move: bool, mobility_w: int, mobility_b: int):
-        who_to_move = 1 if white_to_move else -1
+    def get_material_score(board: list[Piece], is_score_for_white: bool, mobility_w: int, mobility_b: int):
+        who_to_move = 1 if is_score_for_white else -1
 
         mobility_score = (mobility_w - mobility_b) * MOBILITY_WEIGHT
         material_score = 0

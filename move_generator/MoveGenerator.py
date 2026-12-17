@@ -94,3 +94,8 @@ class MoveGenerator:
 
     def generate_sliding_piece_moves(self, sliding_piece_pos: int, board: list[Piece]):
         return RayGenerator.generate_ray(board, sliding_piece_pos)
+
+    def make_move(self, board, move: Move):
+        piece_to_move = board[move.from_square]
+        board[move.from_square] = Piece(Type.EMPTY, Color.NONE)
+        board[move.to_square] = piece_to_move
