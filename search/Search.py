@@ -1,5 +1,6 @@
 from Bots.ananas_bot.move_generator.MoveGenerator import MoveGenerator
 from Bots.ananas_bot.move_generator.Move import Move
+from Bots.ananas_bot.Piece import Piece
 from Bots.ananas_bot.search.Evaluate import Evaluate
 import math
 
@@ -14,7 +15,7 @@ class Search():
         for move in self.move_generator.generate_moves(board, white_to_move):
             next_board = board.copy()
             self.move_generator.make_move(next_board, move)
-            value = self.minimax(next_board, depth - 1, False, not white_to_move, white_to_move)
+            value = -self.negamax(next_board, depth - 1, not white_to_move)
             if value > best_value:
                 best_value = value
                 best_move = move
@@ -31,7 +32,7 @@ class Search():
 
         return material_score
 
-    def minimax(self, board: list[Move], depth, maximizing_player: bool, white_to_move: bool, root_is_white: bool):
+    def minimax(self, board: list[Piece], depth, maximizing_player: bool, white_to_move: bool, root_is_white: bool):
         value = 0
         if depth == 0:
             return self.evaluate(board, root_is_white)
@@ -48,4 +49,14 @@ class Search():
                 next_board = board.copy()
                 self.move_generator.make_move(next_board, move)
                 value = min(value, self.minimax(next_board, depth - 1, True, not white_to_move, root_is_white))
+        return value
+
+    def negamax(self, board: list[Piece], depth, white_to_move: bool):
+        if depth == 0:
+            return self.evaluate(board, white_to_move)
+        value = -math.inf
+        for move in self.move_generator.generate_moves(board, white_to_move):
+            next_board = board.copy()
+            self.move_generator.make_move(next_board, move)
+            value = max(value, -self.negamax(next_board, depth - 1, not white_to_move))
         return value
