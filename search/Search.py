@@ -9,16 +9,22 @@ class Search():
         self.move_generator = MoveGenerator()
 
     def search_best_move(self, board, white_to_move, depth = 3):
-        best_value = -math.inf
+        best_score = -math.inf
         best_move = None
 
+        alpha = -math.inf
+        beta = math.inf
         for move in self.move_generator.generate_moves(board, white_to_move):
             next_board = board.copy()
             self.move_generator.make_move(next_board, move)
-            value = -self.negamax(next_board, depth - 1, not white_to_move)
-            if value > best_value:
-                best_value = value
+            score = -self.alpha_beta(next_board, -beta, -alpha, depth - 1, not white_to_move)
+            if score > best_score:
+                best_score = score
                 best_move = move
+                if score > alpha:
+                    alpha = score
+                if score >= beta:
+                    continue
 
         return best_move
 
@@ -60,3 +66,22 @@ class Search():
             self.move_generator.make_move(next_board, move)
             value = max(value, -self.negamax(next_board, depth - 1, not white_to_move))
         return value
+
+    def alpha_beta(self, board: list[Piece], alpha, beta, depth, white_to_move):
+        if depth == 0:
+            return self.evaluate(board, white_to_move)
+
+        best_value = -math.inf
+        for move in self.move_generator.generate_moves(board, white_to_move):
+            next_board = board.copy()
+            self.move_generator.make_move(next_board, move)
+
+            score = -self.alpha_beta(next_board, -beta, -alpha, depth - 1, not white_to_move)
+            if score > best_value:
+                best_value = score
+                if score > alpha:
+                    alpha  = score # alpha acts like max in minimax
+            if score >= beta:
+                return best_value # beta cutoff
+
+        return best_value
